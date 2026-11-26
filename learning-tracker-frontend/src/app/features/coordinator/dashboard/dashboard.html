@@ -1,0 +1,213 @@
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Cohort analytics</span>
+    <h1>Cohort summary</h1>
+    <p>
+      Live analysis of every saved assignment.
+    </p>
+  </div>
+
+  <div class="head-tools">
+    <div class="filter">
+      <label for="cohort">Cohort</label>
+      <select id="cohort" (change)="onCohort($event)">
+        <option value="All" [selected]="cohortFilter() === 'All'">All cohorts</option>
+        @for (c of cohorts(); track c) {
+          <option [value]="c" [selected]="cohortFilter() === c">{{ c }}</option>
+        }
+      </select>
+    </div>
+    <button class="btn btn-ghost" type="button" [disabled]="loading()" (click)="load()">Refresh</button>
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="kpis">
+    @for (n of [1, 2, 3, 4, 5]; track n) { <div class="card skeleton-card"><div class="skeleton"></div></div> }
+  </div>
+} @else if (error()) {
+  <div class="alert error" role="alert">
+    {{ error() }}
+    <button class="btn btn-ghost btn-sm retry" type="button" (click)="load()">Try again</button>
+  </div>
+} @else if (learners().length === 0) {
+  <div class="card empty">
+    <h3>No learners yet</h3>
+    <p>Add candidates and assign activities to see analytics here.</p>
+    <a class="btn btn-primary" routerLink="/coordinator/learners">Add a candidate</a>
+  </div>
+} @else {
+
+  <!-- ── KPIs ────────────────────────────────────── -->
+  <section class="kpis" aria-label="Key figures">
+    <div class="card tile">
+      <span class="label">Learners</span>
+      <div class="value">{{ totals().learners }}</div>
+      <small>{{ cohortFilter() === 'All' ? cohorts().length + ' cohorts' : cohortFilter() }}</small>
+    </div>
+    <div class="card tile">
+      <span class="label">Assignments</span>
+      <div class="value">{{ totals().assignments }}</div>
+      <small>{{ avgPerLearner() }} per learner</small>
+    </div>
+    <div class="card tile">
+      <span class="label">Completion rate</span>
+      <div class="value">{{ percent() }}%</div>
+      <small>{{ totals().completed }} completed</small>
+    </div>
+    <div class="card tile amber">
+      <span class="label">In progress</span>
+      <div class="value">{{ totals().inProgress }}</div>
+      <small>{{ totals().notStarted }} not started</small>
+    </div>
+    <div class="card tile slate">
+      <span class="label">Hours completed</span>
+      <div class="value">{{ hours().done }}</div>
+      <small>of {{ hours().planned }} h planned ({{ hours().percent }}%)</small>
+    </div>
+  </section>
+
+  <!-- ── Status breakdown and insights ───────────── -->
+  <div class="row2">
+    <section class="card ring-card">
+      <app-progress-ring [completed]="totals().completed" [inProgress]="totals().inProgress"
+                         [total]="totals().assignments" [size]="170" />
+      <div class="ring-text">
+        <h2>Status breakdown</h2>
+        <ul class="legend">
+          <li><span class="dot done"></span>Completed<b>{{ totals().completed }}</b><em>{{ share(totals().completed) }}%</em></li>
+          <li><span class="dot progress"></span>In progress<b>{{ totals().inProgress }}</b><em>{{ share(totals().inProgress) }}%</em></li>
+          <li><span class="dot todo"></span>Not started<b>{{ totals().notStarted }}</b><em>{{ share(totals().notStarted) }}%</em></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card block">
+      <div class="card-head"><h2>Insights</h2></div>
+      <ul class="insights">
+        @for (i of insights(); track i.title) {
+          <li class="insight" [class]="'insight ' + i.tone">
+            <strong>{{ i.title }}</strong>
+            <span>{{ i.text }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  <!-- ── Learner progress ────────────────────────── -->
+  <section class="card block spaced">
+    <div class="card-head">
+      <div>
+        <h2>Learner progress</h2>
+        <p class="muted small">Each bar splits a learner's assignments by status.</p>
+      </div>
+      <div class="seg" role="group" aria-label="Sort learners">
+        <button type="button" [class.active]="sortKey() === 'percent'" [attr.aria-pressed]="sortKey() === 'percent'" (click)="sortKey.set('percent')">Completion</button>
+        <button type="button" [class.active]="sortKey() === 'workload'" [attr.aria-pressed]="sortKey() === 'workload'" (click)="sortKey.set('workload')">Workload</button>
+        <button type="button" [class.active]="sortKey() === 'name'" [attr.aria-pressed]="sortKey() === 'name'" (click)="sortKey.set('name')">Name</button>
+      </div>
+    </div>
+
+    <ul class="key" aria-hidden="true">
+      <li><i class="c"></i>Completed</li>
+      <li><i class="p"></i>In progress</li>
+      <li><i class="n"></i>Not started</li>
+    </ul>
+
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>Learner</th><th>Status split</th>
+            <th class="num">Done</th><th class="num">Rate</th><th class="num">Hours</th>
+            <th>Flag</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows(); track r.learner.id) {
+            <tr>
+              <td>
+                <div class="cell-person">
+                  <span class="avatar">{{ initials(r.learner.name) }}</span>
+                  <div class="who"><span>{{ r.learner.name }}</span><small>{{ r.learner.cohort }}</small></div>
+                </div>
+              </td>
+              <td class="barcell">
+                <app-stack-bar [completed]="r.completed" [inProgress]="r.inProgress" [notStarted]="r.notStarted" />
+              </td>
+              <td class="num">{{ r.completed }}/{{ r.total }}</td>
+              <td class="num">{{ r.percent }}%</td>
+              <td class="num">{{ r.hoursDone }}/{{ r.hoursPlanned }} h</td>
+              <td>
+                @if (r.total === 0) {
+                  <span class="chip chip-not-started">No assignments</span>
+                } @else if (r.percent === 100) {
+                  <span class="chip chip-completed">All done</span>
+                } @else if (r.completed === 0 && r.inProgress === 0) {
+                  <span class="chip chip-in-progress">Not started</span>
+                }
+              </td>
+              <td>
+                <div class="row-actions">
+                  <a class="btn btn-ghost btn-sm" [routerLink]="['/coordinator/learners', r.learner.id]">View</a>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7" class="empty-cell">No learners in this cohort.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+    <!-- ── Compact tables ──────────────────────────── -->
+  <div class="row3 spaced">
+    <section class="card block">
+      <div class="card-head"><h2>By cohort</h2></div>
+      <div class="table-wrap">
+        <table class="data compact">
+          <thead>
+            <tr><th>Cohort</th><th class="num">Assigned</th><th class="num">Done</th><th class="num">Rate</th></tr>
+          </thead>
+          <tbody>
+            @for (g of byCohort(); track g.name) {
+              <tr>
+                <td class="cell-strong">{{ g.name }}</td>
+                <td class="num">{{ g.total }}</td>
+                <td class="num">{{ g.completed }}</td>
+                <td class="num">{{ g.percent }}%</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="empty-cell">No cohort data.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card block">
+      <div class="card-head"><h2>Most assigned activities</h2></div>
+      <div class="table-wrap">
+        <table class="data compact">
+          <thead>
+            <tr><th>Activity</th><th class="num">Assigned</th><th class="num">Done</th><th class="num">Rate</th></tr>
+          </thead>
+          <tbody>
+            @for (g of topActivities(); track g.name) {
+              <tr>
+                <td class="cell-strong">{{ g.name }}</td>
+                <td class="num">{{ g.total }}</td>
+                <td class="num">{{ g.completed }}</td>
+                <td class="num">{{ g.percent }}%</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="empty-cell">No assignments yet.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+}

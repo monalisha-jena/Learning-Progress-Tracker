@@ -1,0 +1,97 @@
+<div class="page-head">
+  <div>
+    <h1>Activities</h1>
+    <p>Learning activities you can assign to candidates.</p>
+  </div>
+  <button class="btn btn-primary" type="button" (click)="openCreate()">+ New activity</button>
+</div>
+
+<section class="card">
+  <div class="toolbar">
+    <input class="search" type="search" placeholder="Search by title or topic"
+           aria-label="Search activities" [value]="search()" (input)="onSearch($event)">
+    <span class="muted">{{ filtered().length }} of {{ activities().length }} activities</span>
+  </div>
+
+  @if (loading()) {
+    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+  } @else if (loadError()) {
+    <div class="empty">
+      <h3>Could not load activities</h3>
+      <p>{{ loadError() }}</p>
+      <button class="btn btn-ghost" type="button" (click)="load()">Try again</button>
+    </div>
+  } @else if (filtered().length === 0) {
+    <div class="empty">
+      @if (activities().length === 0) {
+        <h3>No activities yet</h3>
+        <p>Create your first activity to start assigning training.</p>
+        <button class="btn btn-primary" type="button" (click)="openCreate()">+ New activity</button>
+      } @else {
+        <h3>No matches</h3>
+        <p>Try a different search term.</p>
+      }
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr><th>Title</th><th>Topic</th><th class="num">Planned hours</th><th></th></tr>
+        </thead>
+        <tbody>
+          @for (a of filtered(); track a.id) {
+            <tr>
+              <td class="cell-strong">{{ a.title }}</td>
+              <td><span class="chip chip-cohort">{{ a.topic }}</span></td>
+              <td class="num">{{ a.plannedHours }} h</td>
+              <td>
+                <div class="row-actions">
+                  <button class="btn btn-ghost btn-sm" type="button" (click)="openEdit(a)">Edit</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (modalOpen()) {
+  <div class="backdrop">
+    <div class="card modal" role="dialog" aria-modal="true" aria-labelledby="act-title">
+      <h2 id="act-title">{{ editing() ? 'Edit activity' : 'New activity' }}</h2>
+
+      @if (formError()) {
+        <div class="alert error" role="alert">{{ formError() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <label for="a-title">Title</label>
+        <input id="a-title" formControlName="title" maxlength="100" placeholder="e.g. Spring Boot REST APIs">
+        @if (form.controls.title.touched && form.controls.title.invalid) {
+          <p class="field-error">Enter a title (up to 100 characters).</p>
+        }
+
+        <label for="a-topic">Topic</label>
+        <input id="a-topic" formControlName="topic" maxlength="100" placeholder="e.g. Backend">
+        @if (form.controls.topic.touched && form.controls.topic.invalid) {
+          <p class="field-error">Enter a topic (up to 100 characters).</p>
+        }
+
+        <label for="a-hours">Planned hours</label>
+        <input id="a-hours" type="number" step="0.5" min="0" formControlName="plannedHours">
+        @if (form.controls.plannedHours.touched && form.controls.plannedHours.invalid) {
+          <p class="field-error">Planned hours must be greater than 0.</p>
+        }
+
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" [disabled]="saving()" (click)="closeModal()">Cancel</button>
+          <button class="btn btn-primary" type="submit" [disabled]="saving()">
+            @if (saving()) { <span class="spinner"></span> Saving... } @else { Save }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

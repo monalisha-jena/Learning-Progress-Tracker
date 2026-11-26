@@ -1,0 +1,62 @@
+<div class="page-head">
+  <div>
+    <h1>{{ firstName() ? 'Hi ' + firstName() + ', here is your training' : 'My training' }}</h1>
+    <p>Update each activity as you go. Your coordinator sees the same progress.</p>
+  </div>
+</div>
+
+@if (loading()) {
+  <div class="card panel"><div class="skeleton"></div><div class="skeleton"></div></div>
+} @else if (error()) {
+  <div class="alert error" role="alert">
+    {{ error() }}
+    <button class="btn btn-ghost btn-sm retry" type="button" (click)="load()">Try again</button>
+  </div>
+} @else if (counts().total === 0) {
+  <div class="card empty">
+    <h3>Nothing assigned yet</h3>
+    <p>Your coordinator will assign activities soon. Check back later.</p>
+  </div>
+} @else {
+  <section class="card summary">
+    <app-progress-ring [completed]="counts().completed" [inProgress]="counts().inProgress"
+                       [total]="counts().total" [size]="140" />
+    <div class="summary-text">
+      <h2>{{ counts().completed }} of {{ counts().total }} completed</h2>
+      <p class="muted">{{ hours().done }} of {{ hours().total }} planned hours done</p>
+    </div>
+    <ul class="mini">
+      <li><strong>{{ counts().notStarted }}</strong><span>Not started</span></li>
+      <li><strong>{{ counts().inProgress }}</strong><span>In progress</span></li>
+      <li><strong>{{ counts().completed }}</strong><span>Completed</span></li>
+    </ul>
+  </section>
+
+  <div class="filters" role="tablist" aria-label="Filter by status">
+    @for (f of filters; track f) {
+      <button type="button" role="tab" [class.active]="filter() === f"
+              [attr.aria-selected]="filter() === f" (click)="filter.set(f)">
+        {{ f }} <span class="count">{{ countFor(f) }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="cards">
+    @for (a of visible(); track a.id) {
+      <article class="card item">
+        <div>
+          <span class="chip chip-cohort">{{ a.activityTopic }}</span>
+          <h3>{{ a.activityTitle }}</h3>
+          <p class="muted">{{ a.plannedHours }} h planned</p>
+        </div>
+        <app-status-switch [status]="a.status" [disabled]="busyId() === a.id"
+                           (changed)="changeStatus(a, $event)" />
+      </article>
+    } @empty {
+      <div class="card empty">
+        <h3>No activities here</h3>
+        <p>None of your activities are marked "{{ filter() }}" right now.</p>
+      </div>
+    }
+  </div>
+}

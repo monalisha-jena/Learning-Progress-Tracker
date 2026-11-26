@@ -1,0 +1,125 @@
+<div class="landing">
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" routerLink="/" aria-label="Learning Progress Tracker home">
+        <app-logo [size]="36" />
+        <span class="brand-text"><strong>Learning</strong><span>Progress Tracker</span></span>
+      </a>
+
+      <nav class="top-links" aria-label="Page sections">
+        <button type="button" (click)="scrollTo('features')">Features</button>
+        <button type="button" (click)="scrollTo('how')">How it works</button>
+      </nav>
+
+      @if (auth.isLoggedIn()) {
+        <a class="btn btn-primary" [routerLink]="home()">Open my workspace</a>
+      } @else {
+        <a class="btn btn-primary" routerLink="/login">Sign in</a>
+      }
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div>
+        <span class="eyebrow">Training operations, simplified</span>
+        <h1>Every learner. Every activity. <em>One clear status.</em></h1>
+        <p class="lead">
+          A focused workspace where coordinators assign training and candidates keep their
+          progress up to date, with cohort totals that always match the saved data.
+        </p>
+        <div class="cta">
+          @if (auth.isLoggedIn()) {
+            <a class="btn btn-primary" [routerLink]="home()">Open my workspace</a>
+          } @else {
+            <a class="btn btn-primary" routerLink="/login">Sign in to your workspace</a>
+          }
+          <button class="btn btn-ghost" type="button" (click)="scrollTo('how')">See how it works</button>
+        </div>
+        <ul class="trust">
+          <li>Role-based access</li>
+          <li>Live cohort totals</li>
+          <li>Secure sessions</li>
+        </ul>
+      </div>
+
+      <div class="board card" aria-hidden="true">
+        <div class="board-head">
+          <span>Cohort overview</span>
+          <span class="live"><i></i>Sample view</span>
+        </div>
+        <div class="board-tiles">
+          <div><b>6</b><span>Learners</span></div>
+          <div><b>18</b><span>Assignments</span></div>
+          <div><b>33%</b><span>Completed</span></div>
+        </div>
+        <ul class="bars">
+          <li>
+            <span>Java Fundamentals</span>
+            <div class="bar"><i class="g" style="width: 100%"></i></div>
+            <span class="chip chip-completed">Completed</span>
+          </li>
+          <li>
+            <span>Spring Boot REST APIs</span>
+            <div class="bar"><i class="a" style="width: 55%"></i></div>
+            <span class="chip chip-in-progress">In progress</span>
+          </li>
+          <li>
+            <span>SQL and Database Design</span>
+            <div class="bar"><i class="g" style="width: 0%"></i></div>
+            <span class="chip chip-not-started">Not started</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="wrap section">
+    <span class="eyebrow">What it does</span>
+    <h2>Built for the two people who run a cohort</h2>
+    <div class="cards3">
+      <article class="card feat">
+        <span class="num">01</span>
+        <h3>Assign</h3>
+        <p>Coordinators create activities and assign them to candidates. The same activity can never be assigned twice to one person.</p>
+      </article>
+      <article class="card feat">
+        <span class="num">02</span>
+        <h3>Track</h3>
+        <p>Candidates update each activity as Not Started, In Progress or Completed, and only ever see their own training.</p>
+      </article>
+      <article class="card feat">
+        <span class="num">03</span>
+        <h3>Report</h3>
+        <p>The cohort summary is calculated from saved assignments, so totals stay correct after every refresh.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="how" class="how">
+    <div class="wrap section">
+      <span class="eyebrow">How it works</span>
+      <h2>From first invite to finished training</h2>
+      <ol class="steps">
+        <li><h3>Add a candidate</h3><p>The coordinator creates the account and receives a one-time temporary password.</p></li>
+        <li><h3>First sign-in</h3><p>The candidate signs in and sets their own password before anything else.</p></li>
+        <li><h3>Work through training</h3><p>Assigned activities appear in My Training, ready to update.</p></li>
+        <li><h3>Review progress</h3><p>The coordinator follows every learner and the cohort totals live.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="secure">
+    <div class="wrap secure-in">
+      <span class="eyebrow">Built with care</span>
+      <ul>
+        <li>Salted password hashes</li>
+        <li>HttpOnly session cookies</li>
+        <li>CSRF protection</li>
+        <li>Server-side role checks</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="foot">© {{ year }} Learning Progress Tracker · PDI Capstone Project</footer>
+</div>

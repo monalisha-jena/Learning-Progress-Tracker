@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Three-day capstone brief for a Learning Progress Tracker with equivalent requirements across three technology tracks.">
+  <title>Learning Progress Tracker | Capstone Brief</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17241d;
+      --muted: #52635a;
+      --paper: #f5f7f2;
+      --white: #ffffff;
+      --line: #d7dfd8;
+      --green: #2e7d4f;
+      --green-dark: #184a30;
+      --green-pale: #e8f1e9;
+      --blue: #176f86;
+      --blue-pale: #e8f2f4;
+      --yellow: #f3c64e;
+      --radius: 8px;
+      --content: 1120px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 78px; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "DM Sans", "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+    a { color: var(--blue); text-underline-offset: 3px; }
+    a:hover { color: var(--green-dark); }
+    .skip-link {
+      position: absolute;
+      top: -50px;
+      left: 16px;
+      z-index: 20;
+      padding: 8px 12px;
+      background: var(--white);
+      color: var(--ink);
+    }
+    .skip-link:focus { top: 12px; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, .96);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      max-width: var(--content);
+      min-height: 56px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .wordmark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--green-dark);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .mark {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      background: var(--green);
+      transform: rotate(45deg);
+    }
+    nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px 20px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    nav a {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    nav a:hover, nav a:focus-visible { color: var(--green-dark); text-decoration: underline; }
+    .hero {
+      overflow: hidden;
+      background-color: var(--green-dark);
+      background-image: linear-gradient(90deg, transparent 49.8%, rgba(255,255,255,.035) 50%, transparent 50.2%), linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 64px 64px;
+      color: var(--white);
+    }
+    .hero-inner {
+      position: relative;
+      max-width: var(--content);
+      margin: 0 auto;
+      padding: 62px 24px 48px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 15px;
+      color: #b7d9bf;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { width: 24px; height: 2px; background: var(--yellow); content: ""; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      max-width: 760px;
+      margin-bottom: 12px;
+      font-family: "DM Serif Display", Georgia, serif;
+      font-size: clamp(38px, 6vw, 64px);
+      font-weight: 400;
+      line-height: 1.05;
+    }
+    .hero-copy { max-width: 700px; margin-bottom: 26px; color: #dce8df; font-size: 16px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 9px; }
+    .hero-meta span {
+      padding: 6px 10px;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 4px;
+      color: #f4f7f3;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    main { max-width: var(--content); margin: 0 auto; padding: 0 24px 60px; }
+    .overview-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin: -1px 0 56px;
+      border: 1px solid var(--line);
+      border-top: 0;
+      background: var(--white);
+    }
+    .overview-item { padding: 17px 22px; border-right: 1px solid var(--line); }
+    .overview-item:last-child { border-right: 0; }
+    .overview-item strong { display: block; color: var(--green-dark); font-size: 21px; line-height: 1.2; }
+    .overview-item span { color: var(--muted); font-size: 12px; }
+    section { margin-bottom: 58px; }
+    .section-heading { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+    .section-number { color: var(--green); font-size: 12px; font-weight: 700; }
+    h2 { margin-bottom: 0; font-size: 25px; line-height: 1.25; }
+    .section-intro { max-width: 760px; margin: 8px 0 22px; color: var(--muted); }
+    .callout {
+      display: grid;
+      grid-template-columns: 5px 1fr;
+      gap: 16px;
+      padding: 17px 19px;
+      border: 1px solid var(--line);
+      background: var(--white);
+    }
+    .callout::before { background: var(--yellow); content: ""; }
+    .callout p { margin: 0; }
+    .callout strong { color: var(--green-dark); }
+    .tracks {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .track {
+      min-height: 190px;
+      padding: 19px;
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--green);
+      background: var(--white);
+    }
+    .track:nth-child(2) { border-top-color: var(--blue); }
+    .track:nth-child(3) { border-top-color: #b48018; }
+    .track-label { margin-bottom: 14px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .track h3 { margin-bottom: 10px; font-size: 17px; line-height: 1.3; }
+    .track p { margin-bottom: 0; color: var(--muted); font-size: 13px; }
+    .stack-line { margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--green-dark); font-size: 12px; font-weight: 600; }
+    .requirement-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+      background: var(--white);
+    }
+    .requirement {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 12px;
+      padding: 16px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .req-id { color: var(--green); font-size: 12px; font-weight: 700; }
+    .requirement p { margin: 0; font-size: 14px; }
+    .requirement strong { color: var(--green-dark); }
+    .data-model { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .data-item { padding: 17px; border-left: 3px solid var(--blue); background: var(--blue-pale); }
+    .data-item h3 { margin-bottom: 5px; font-size: 15px; }
+    .data-item p { margin: 0; color: var(--muted); font-size: 13px; }
+    .rule-note { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); background: var(--white); }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #e9eee9; color: var(--green-dark); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+    td { font-size: 13px; }
+    tr:last-child td { border-bottom: 0; }
+        .api-table { min-width: 760px; }
+        .api-table code { font-family: Consolas, monospace; font-size: 12px; }
+        .code-sample {
+          overflow-x: auto;
+          margin: 14px 0 0;
+          padding: 15px 17px;
+          border-left: 3px solid var(--green);
+          background: #17241d;
+          color: #e4eee6;
+          font: 12px/1.65 Consolas, "Courier New", monospace;
+          white-space: pre;
+        }
+        .prototype-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(250px, .75fr); gap: 16px; }
+        .prototype-caption { margin: 0 0 8px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+        .mock-window { overflow: hidden; border: 1px solid #cbd6ce; background: var(--white); box-shadow: 0 7px 20px rgba(23,36,29,.07); }
+        .mock-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 13px; border-bottom: 1px solid var(--line); color: var(--green-dark); font-size: 11px; font-weight: 700; }
+        .mock-brand { display: flex; align-items: center; gap: 7px; }
+        .mock-brand-mark { width: 8px; height: 8px; background: var(--green); transform: rotate(45deg); }
+        .mock-nav { display: flex; gap: 12px; color: var(--muted); font-size: 10px; font-weight: 600; }
+        .mock-dashboard { display: grid; grid-template-columns: 105px minmax(0, 1fr); min-height: 245px; }
+        .mock-side { padding: 13px 9px; background: #f0f4f0; border-right: 1px solid var(--line); }
+        .mock-side div { margin-bottom: 9px; padding: 6px 7px; color: var(--muted); font-size: 10px; }
+        .mock-side .selected { background: var(--green-pale); color: var(--green-dark); font-weight: 700; }
+        .mock-main { min-width: 0; padding: 14px; }
+        .mock-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+        .mock-heading strong { display: block; font-size: 13px; }
+        .mock-heading small { color: var(--muted); font-size: 9px; }
+        .mock-action { padding: 6px 8px; border-radius: 3px; background: var(--green); color: #fff; font-size: 9px; font-weight: 600; white-space: nowrap; }
+        .mock-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 13px; }
+        .mock-metric { padding: 8px; border: 1px solid var(--line); }
+        .mock-metric strong { display: block; color: var(--green-dark); font-size: 16px; line-height: 1.2; }
+        .mock-metric span { color: var(--muted); font-size: 8px; }
+        .mock-lower { display: grid; grid-template-columns: 1.4fr .8fr; gap: 8px; }
+        .mock-panel { min-width: 0; padding: 9px; border: 1px solid var(--line); }
+        .mock-panel h4 { margin: 0 0 7px; font-size: 9px; }
+        .mock-row { display: grid; grid-template-columns: 1fr auto; gap: 5px; padding: 6px 0; border-top: 1px solid #e8ede8; font-size: 8px; }
+        .mock-row span:last-child { color: var(--muted); text-align: right; }
+        .mock-status { display: inline-block; padding: 2px 5px; border-radius: 8px; background: var(--green-pale); color: var(--green-dark) !important; font-size: 7px; }
+        .mock-select { display: inline-block; margin-bottom: 8px; padding: 5px 7px; border: 1px solid var(--line); color: var(--ink); font-size: 9px; }
+        .mock-assignment { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 9px; }
+        .mock-assignment small { display: block; color: var(--muted); font-size: 8px; }
+        .mock-state { padding: 4px 6px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 8px; white-space: nowrap; }
+        .screen-notes { margin: 12px 0 0; padding-left: 18px; color: var(--muted); font-size: 12px; }
+        .screen-notes li { margin-bottom: 5px; }
+    .timeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 2px solid var(--green); }
+    .day { position: relative; padding: 20px 17px 0 0; }
+    .day::before { position: absolute; top: -7px; left: 0; width: 12px; height: 12px; border: 2px solid var(--paper); border-radius: 50%; background: var(--green); content: ""; }
+    .day-label { margin-bottom: 5px; color: var(--green); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .day h3 { margin-bottom: 6px; font-size: 15px; }
+    .day p { margin: 0; color: var(--muted); font-size: 13px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    .plain-list { margin: 0; padding-left: 20px; }
+    .plain-list li { margin: 0 0 8px; padding-left: 3px; }
+    .plain-list li::marker { color: var(--green); }
+    .rubric td:first-child { font-weight: 700; }
+    .weight { width: 80px; white-space: nowrap; color: var(--green-dark); font-weight: 700; }
+    .note {
+      padding: 15px 18px;
+      border: 1px solid #d6c58e;
+      background: #fbf5df;
+      color: #554a2d;
+      font-size: 13px;
+    }
+    footer {
+      padding: 21px 24px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+    @media (max-width: 760px) {
+      .nav-inner { align-items: flex-start; flex-direction: column; gap: 6px; padding-top: 10px; padding-bottom: 10px; }
+      nav ul { justify-content: flex-start; gap: 5px 15px; }
+      .hero-inner { padding-top: 46px; }
+      .overview-strip { margin-bottom: 42px; }
+      .tracks { grid-template-columns: 1fr; }
+      .track { min-height: auto; }
+      .two-col { grid-template-columns: 1fr; gap: 24px; }
+      .prototype-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      main { padding-right: 16px; padding-left: 16px; }
+      .nav-inner, .hero-inner { padding-right: 16px; padding-left: 16px; }
+      .overview-strip { grid-template-columns: 1fr; }
+      .overview-item { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .overview-item:last-child { border-bottom: 0; }
+      .overview-item strong { font-size: 18px; }
+      .requirement-list { grid-template-columns: 1fr; }
+      .data-model { grid-template-columns: 1fr; }
+        .mock-dashboard { grid-template-columns: 76px minmax(0, 1fr); }
+        .mock-side { padding: 10px 5px; }
+        .mock-main { padding: 9px; }
+        .mock-lower { grid-template-columns: 1fr; }
+        .mock-nav { gap: 6px; font-size: 8px; }
+      .timeline { grid-template-columns: 1fr; border-top: 0; border-left: 2px solid var(--green); }
+      .day { margin-left: 14px; padding: 0 0 20px; }
+      .day::before { top: 4px; left: -21px; }
+      .day:last-child { padding-bottom: 0; }
+      th, td { padding: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+    @media print {
+      :root { --paper: #fff; }
+      body { background: #fff; font-size: 10pt; }
+      .topbar { position: static; }
+      nav, .skip-link { display: none; }
+      .hero { background: var(--green-dark) !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .hero-inner { padding: 28px 24px; }
+      .overview-strip, .track, .data-item, .callout, .table-wrap, .requirement { break-inside: avoid; }
+      section { margin-bottom: 28px; }
+      a { color: inherit; text-decoration: none; }
+      footer { padding-bottom: 0; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to project brief</a>
+  <header class="topbar">
+    <div class="nav-inner">
+      <div class="wordmark"><span class="mark" aria-hidden="true"></span> PDI CAPSTONE BRIEF</div>
+      <nav aria-label="Page sections">
+        <ul>
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#tracks">Tech tracks</a></li>
+          <li><a href="#api-ux">API &amp; UI</a></li>
+          <li><a href="#requirements">Requirements</a></li>
+          <li><a href="#delivery">Delivery</a></li>
+          <li><a href="#evaluation">Evaluation</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="hero" id="overview">
+    <div class="hero-inner">
+      <p class="eyebrow">Three-day full-stack project</p>
+      <h1>Learning Progress Tracker</h1>
+      <p class="hero-copy">Build a simple tool for a fictional training cohort. Create candidate accounts, provide initial credentials, assign training, and let candidates log in to track their progress.</p>
+      <div class="hero-meta" aria-label="Project summary">
+        <span>One shared project</span>
+        <span>Choose one of 3 stacks</span>
+        <span>8 functional requirements</span>
+      </div>
+    </div>
+  </div>
+
+  <main id="main">
+    <div class="overview-strip" aria-label="Capstone at a glance">
+      <div class="overview-item"><strong>Days 33-35</strong><span>Scheduled capstone window</span></div>
+      <div class="overview-item"><strong>3 tracks</strong><span>Same behavior, different stack</span></div>
+      <div class="overview-item"><strong>One MVP</strong><span>Core workflow before extensions</span></div>
+    </div>
+
+    <section aria-labelledby="brief-title">
+      <div class="section-heading"><span class="section-number">01</span><h2 id="brief-title">The brief</h2></div>
+      <p class="section-intro">A coordinator creates candidate accounts, assigns learning activities, and reviews cohort progress. Candidates log in to view and update only their own assigned training. Candidate and learner refer to the same person in this brief.</p>
+      <div class="callout"><p><strong>Keep the comparison fair.</strong> Every track must implement the same users, core requirements, data rules, and acceptance criteria. Only the technology changes. Use fictional names and sample activities, never real employee or candidate data.</p></div>
+    </section>
+
+    <section id="tracks" aria-labelledby="tracks-title">
+      <div class="section-heading"><span class="section-number">02</span><h2 id="tracks-title">Choose one technology track</h2></div>
+      <p class="section-intro">Do not combine stacks or build all three versions. Tracks A and B use a separate frontend and JSON API. Track C can deliver the same behavior through MVC controllers and Razor views.</p>
+      <div class="tracks">
+        <article class="track">
+          <p class="track-label">Track A · Java full stack</p>
+          <h3>React + Next.js<br>Spring Boot</h3>
+          <p>Separate web frontend and REST API, matching the scheduled capstone topics.</p>
+          <div class="stack-line">JPA/Hibernate or JDBC · SQL database</div>
+        </article>
+        <article class="track">
+          <p class="track-label">Track B · JavaScript full stack</p>
+          <h3>React<br>Node.js + Express</h3>
+          <p>Separate web frontend and REST API, applying the JavaScript backend courses.</p>
+          <div class="stack-line">SQL driver or ORM · SQL database</div>
+        </article>
+        <article class="track">
+          <p class="track-label">Track C · .NET full stack</p>
+          <h3>ASP.NET Core MVC</h3>
+          <p>One MVC application with controller actions and Razor views.</p>
+          <div class="stack-line">Entity Framework Core · relational database</div>
+        </article>
+      </div>
+      <p class="rule-note">The training plan does not mandate a database vendor, UI library, or cloud provider. Keep environment-specific configuration out of source code and document required variables.</p>
+    </section>
+
+    <section id="api-ux" aria-labelledby="api-ux-title">
+      <div class="section-heading"><span class="section-number">03</span><h2 id="api-ux-title">API and UI/UX prototype</h2></div>
+      <p class="section-intro">Use this as a practical starting contract. Tracks A and B should expose equivalent JSON routes; Track C should deliver the same operations through MVC actions and Razor views.</p>
+      <p class="rule-note">Activity-management, learner-list, assignment-creation, learner-detail, and cohort-summary endpoints are coordinator-only. Candidates read training through <code>/me/assignments</code>; status updates require server-side assignment ownership checks. Never use a caller-supplied learner ID as proof of identity. Apply equivalent rules to MVC actions.</p>
+      <div class="table-wrap">
+        <table class="api-table">
+          <thead><tr><th scope="col">Method and path</th><th scope="col">Purpose</th><th scope="col">Request</th><th scope="col">Success</th></tr></thead>
+          <tbody>
+            <tr><td><code>GET /api/v1/activities</code></td><td>List activities</td><td>None</td><td>200 · activity array</td></tr>
+            <tr><td><code>POST /api/v1/activities</code></td><td>Create activity</td><td>Title, topic, plannedHours</td><td>201 · created activity</td></tr>
+            <tr><td><code>PUT /api/v1/activities/{id}</code></td><td>Edit activity</td><td>Same fields as create</td><td>200 · updated activity</td></tr>
+            <tr><td><code>GET /api/v1/learners</code></td><td>List learners</td><td>None</td><td>200 · learner array</td></tr>
+            <tr><td><code>GET /api/v1/learners/{id}/assignments</code></td><td>View learner progress</td><td>None</td><td>200 · assignments with activity details</td></tr>
+            <tr><td><code>POST /api/v1/assignments</code></td><td>Assign an activity</td><td>learnerId, activityId</td><td>201 · created assignment</td></tr>
+            <tr><td><code>PATCH /api/v1/assignments/{id}/status</code></td><td>Update progress</td><td>status</td><td>200 · updated assignment</td></tr>
+            <tr><td><code>GET /api/v1/cohort-summary</code></td><td>Show cohort totals</td><td>None</td><td>200 · learner, assignment, completed counts</td></tr>
+            <tr><td><code>POST /api/v1/learners</code></td><td>Create candidate (coordinator only)</td><td>Name, email, cohort</td><td>201 · candidate and one-time initial credentials</td></tr>
+            <tr><td><code>POST /api/v1/learners/{id}/reset-password</code></td><td>Reset credentials (coordinator only)</td><td>None</td><td>200 · one-time temporary credentials; invalidates prior sessions</td></tr>
+            <tr><td><code>POST /api/v1/auth/login</code></td><td>Sign in (public, rate-limited)</td><td>Email, password</td><td>200 · role, mustChangePassword; sets session cookie</td></tr>
+            <tr><td><code>POST /api/v1/auth/change-password</code></td><td>Set a new password (signed-in user)</td><td>Current password, new password</td><td>204 · clears first-login restriction; rotates session</td></tr>
+            <tr><td><code>POST /api/v1/auth/logout</code></td><td>Sign out (signed-in user)</td><td>None</td><td>204 · invalidates session and clears cookie</td></tr>
+            <tr><td><code>GET /api/v1/me/assignments</code></td><td>My Training (candidate after password setup)</td><td>Identity from session</td><td>200 · only the signed-in candidate's training</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="two-col" style="margin-top:16px">
+        <div>
+          <h3>Example requests</h3>
+          <pre class="code-sample">POST /api/v1/activities
+{
+  "title": "React Basics",
+  "topic": "Frontend",
+  "plannedHours": 6
+}
+
+POST /api/v1/assignments
+{ "learnerId": 1, "activityId": 2 }
+
+PATCH /api/v1/assignments/8/status
+{ "status": "In Progress" }</pre>
+        </div>
+        <div>
+          <h3>Response and error rules</h3>
+          <ul class="plain-list">
+            <li><code>400</code> for missing fields, invalid status, or non-positive hours.</li>
+            <li><code>401</code> for missing/expired authentication or invalid credentials; use a generic login error.</li>
+            <li><code>403</code> for a forbidden role, another candidate's assignment, or unfinished first-login password setup.</li>
+            <li><code>404</code> when the learner, activity, or assignment does not exist.</li>
+            <li><code>409</code> for a duplicate email or an activity already assigned to that learner.</li>
+            <li>Return a short JSON message, such as <code>{ "message": "Assignment already exists." }</code>.</li>
+          </ul>
+          <p class="rule-note">Track C may use MVC routes such as <code>/Activities</code>, <code>/Learners/{id}</code>, <code>/Assignments/Create</code>, and <code>/Dashboard</code>, plus Identity-backed login/logout/change-password views, candidate create/reset actions, and protected <code>/MyTraining</code>.</p>
+        </div>
+      </div>
+
+      <h3 style="margin:28px 0 6px">Screen concept</h3>
+      <p class="section-intro">Static layout reference, not a working app. Keep navigation, summary, actions, and progress visible without adding extra product scope.</p>
+      <div class="prototype-grid">
+        <div>
+          <p class="prototype-caption">Coordinator · cohort dashboard</p>
+          <div class="mock-window" aria-label="Static coordinator dashboard wireframe">
+            <div class="mock-topbar"><span class="mock-brand"><span class="mock-brand-mark" aria-hidden="true"></span> Learning Tracker</span><span class="mock-nav"><span>Dashboard</span><span>Activities</span><span>Learners</span></span></div>
+            <div class="mock-dashboard">
+              <aside class="mock-side" aria-label="Illustrative sidebar"><div class="selected">Overview</div><div>Activities</div><div>Learners</div></aside>
+              <div class="mock-main">
+                <div class="mock-heading"><div><strong>Frontend cohort</strong><small>Progress overview</small></div><div class="mock-action">+ Add activity</div></div>
+                <div class="mock-metrics"><div class="mock-metric"><strong>3</strong><span>Learners</span></div><div class="mock-metric"><strong>8</strong><span>Assignments</span></div><div class="mock-metric"><strong>5</strong><span>Completed</span></div></div>
+                <div class="mock-lower">
+                  <div class="mock-panel"><h4>Learning activities</h4><div class="mock-row"><span>React Basics</span><span>6 hrs</span></div><div class="mock-row"><span>REST APIs</span><span>8 hrs</span></div><div class="mock-row"><span>SQL Foundations</span><span>4 hrs</span></div></div>
+                  <div class="mock-panel"><h4>Quick view</h4><div class="mock-row"><span>In progress</span><span class="mock-status">3</span></div><div class="mock-row"><span>Completed</span><span class="mock-status">5</span></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="prototype-caption">Learner · assignment progress</p>
+          <div class="mock-window" aria-label="Static learner progress wireframe">
+            <div class="mock-topbar"><span class="mock-brand"><span class="mock-brand-mark" aria-hidden="true"></span> Learner view</span><span class="mock-nav">Frontend cohort</span></div>
+            <div class="mock-main">
+              <div class="mock-heading"><div><strong>Jordan Lee</strong><small>Signed in · My Training</small></div><span class="mock-state">Log out</span></div>
+              <p class="rule-note">Your assigned training</p>
+              <div class="mock-assignment"><span>React Basics<small>Frontend · 6 hours</small></span><span class="mock-state">In Progress</span></div>
+              <div class="mock-assignment"><span>REST APIs<small>Backend · 8 hours</small></span><span class="mock-state">Not Started</span></div>
+              <div class="mock-assignment"><span>SQL Foundations<small>Data · 4 hours</small></span><span class="mock-status">Completed</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:18px">
+        <div><h3>Coordinator interactions</h3><ul class="screen-notes"><li>Add/edit opens a compact form with title, topic, and planned hours.</li><li>Add candidate collects name, email, and cohort; initial credentials appear once for private handover.</li><li>Only the coordinator can select another learner or assign training. Summary counts refresh after a successful save.</li></ul></div>
+        <div><h3>Candidate interactions</h3><ul class="screen-notes"><li>Sign in, replace the temporary password, then open My Training. No candidate-facing learner selector.</li><li>Status changes use a select control and a clear save confirmation. An empty list shows "No training assigned yet."</li><li>On mobile, summary tiles stack and activity rows remain readable. Logout ends the session.</li></ul></div>
+      </div>
+      <h3 style="margin:28px 0 6px">Candidate onboarding and login module</h3>
+      <ol class="plain-list">
+        <li>A signed-in coordinator adds a candidate with name, email, and cohort. Validate required fields and case-insensitive email uniqueness.</li>
+        <li>Generate a random temporary password that expires after 24 hours. Display the username and password once to the coordinator for private handover. Automated email delivery is not required.</li>
+        <li>The candidate signs in and must change the temporary password before viewing or updating training.</li>
+        <li>Use the authenticated identity to load only that candidate's training. Enforce roles and assignment ownership on the server, not just in the UI.</li>
+        <li>Coordinator-issued temporary-password reset handles expired credentials or forgotten passwords, invalidates prior sessions, and repeats first-login setup.</li>
+      </ol>
+      <div class="two-col" style="margin-top:18px">
+        <div><p class="prototype-caption">Coordinator · add candidate (static wireframe)</p><pre class="code-sample">Candidates                  [Add candidate]
+Name:   [                       ]
+Email:  [                       ]
+Cohort: [                       ]
+                         [Create account]
+Success: initial credentials shown once</pre></div>
+        <div><p class="prototype-caption">Candidate · sign in (static wireframe)</p><pre class="code-sample">Learning Progress Tracker
+Email:    [                     ]
+Password: [*********************]
+                              [Sign in]
+First login -> Change password
+            -> My Training</pre></div>
+      </div>
+      <p class="rule-note">Use masked password fields, inline duplicate-email feedback, and generic login errors without revealing account existence. Never retain or redisplay submitted credentials.</p>
+      <div class="note">Use Spring Security (A), maintained authentication/session middleware (B), or ASP.NET Core Identity (C). Store salted password hashes, never plaintext. Require HTTPS outside localhost, secure HttpOnly SameSite session cookies, CSRF protection, session expiry, and login rate limiting. Temporary sessions permit only password change and logout. Never log passwords or expose hashes; one-time credential responses use Cache-Control: no-store. Provision the initial coordinator through secure documented setup, not public registration or hard-coded credentials.</div>
+    </section>
+
+    <section id="requirements" aria-labelledby="requirements-title">
+      <div class="section-heading"><span class="section-number">04</span><h2 id="requirements-title">Functional requirements</h2></div>
+      <p class="section-intro">These eight behaviors, including candidate onboarding and login, are the shared MVP baseline for all tracks.</p>
+      <div class="requirement-list">
+        <div class="requirement"><span class="req-id">FR-1</span><p>Show learning activities with <strong>title, topic, and planned hours</strong>.</p></div>
+        <div class="requirement"><span class="req-id">FR-2</span><p>Let the coordinator <strong>create and edit</strong> an activity. Title, topic, and planned hours are required.</p></div>
+        <div class="requirement"><span class="req-id">FR-3</span><p>Show learners and <strong>each learner's assigned activities</strong>.</p></div>
+        <div class="requirement"><span class="req-id">FR-4</span><p>Let the coordinator assign an activity to a learner; <strong>duplicate assignments are not allowed</strong>.</p></div>
+        <div class="requirement"><span class="req-id">FR-5</span><p>Let a learner update assignment status: <strong>Not Started, In Progress, or Completed</strong>.</p></div>
+        <div class="requirement"><span class="req-id">FR-6</span><p>Show cohort totals for learners, assignments, and completed assignments, <strong>calculated from saved data</strong>.</p></div>
+        <div class="requirement"><span class="req-id">FR-7</span><p>Let the coordinator <strong>add a candidate and provide initial credentials</strong> using name, unique email/login ID, and cohort.</p></div>
+        <div class="requirement"><span class="req-id">FR-8</span><p>Require <strong>candidate login, first-login password change, and logout</strong>. Candidates can view and update only their own assigned training.</p></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="data-title">
+      <div class="section-heading"><span class="section-number">05</span><h2 id="data-title">Data and rules</h2></div>
+      <p class="section-intro">Keep the data model small and relational.</p>
+      <div class="data-model">
+        <article class="data-item"><h3>Learner / candidate</h3><p>id, display name, cohort, account id</p></article>
+        <article class="data-item"><h3>Activity</h3><p>id, title, topic, planned hours</p></article>
+        <article class="data-item"><h3>Assignment</h3><p>id, learner id, activity id, status</p></article>
+      </div>
+      <p class="rule-note"><strong>Account:</strong> id, unique normalized email/login ID, password hash, role (Coordinator or Candidate), must-change-password flag, and temporary-password expiry. Never expose password hashes in responses.</p>
+      <p class="rule-note">Enforce valid references and one assignment per learner/activity pair. Planned hours must be greater than zero. Suggested demo seed: 3 fictional learners and 4 activities.</p>
+    </section>
+
+    <section aria-labelledby="quality-title">
+      <div class="section-heading"><span class="section-number">06</span><h2 id="quality-title">Shared quality bar</h2></div>
+      <div class="two-col">
+        <ul class="plain-list">
+          <li>Responsive, readable interface with labeled controls and keyboard-usable navigation.</li>
+          <li>Useful validation and loading, empty, success, and error states for the main workflow.</li>
+          <li>Changes persist after refresh.</li>
+        </ul>
+        <ul class="plain-list">
+          <li>Automated tests cover required fields, duplicate assignment prevention, and the primary workflow.</li>
+          <li>No committed credentials, secrets, or real personal data.</li>
+          <li>Test duplicate emails, invalid/expired credentials, first-login enforcement, logout/session expiry, coordinator-only actions, and cross-candidate access denial. Mock authentication dependencies in unit tests.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="acceptance-title">
+      <div class="section-heading"><span class="section-number">07</span><h2 id="acceptance-title">Acceptance criteria</h2></div>
+      <p class="section-intro">A reviewer should be able to verify these outcomes in the running project.</p>
+      <ol class="plain-list">
+        <li>Run the application using the repository setup instructions.</li>
+        <li>View seeded activities and learners, create or edit an activity, assign it, and update its status.</li>
+        <li>See understandable feedback when required fields are invalid or an assignment is duplicated.</li>
+        <li>Confirm that the cohort summary matches saved assignments, including after a refresh.</li>
+        <li>See an empty state when there is no data and an error state when saving fails.</li>
+        <li>Run automated tests for the core data rules and at least one main workflow.</li>
+        <li>Demonstrate the workflow and explain the data model and selected stack.</li>
+        <li>Create a candidate as coordinator, privately hand over one-time credentials, reject duplicate email, and complete first-login password change before viewing assigned training.</li>
+        <li>Reject attempts by a candidate to list all learners, create accounts, or read/update another candidate's assignments by modifying a URL or request body. Reject logged-out sessions and expired temporary credentials; demonstrate coordinator reset.</li>
+      </ol>
+    </section>
+
+    <section id="delivery" aria-labelledby="delivery-title">
+      <div class="section-heading"><span class="section-number">08</span><h2 id="delivery-title">Three-day delivery plan</h2></div>
+      <p class="section-intro">The training plan schedules backend setup on Day 33, frontend integration on Day 34, and completion/demo on Day 35.</p>
+      <div class="timeline">
+        <article class="day"><p class="day-label">Day 33</p><h3>Accounts and backend</h3><p>Set up framework authentication, candidate creation, the database, seed data, routes, and validation.</p></article>
+        <article class="day"><p class="day-label">Day 34</p><h3>Login and My Training</h3><p>Integrate password setup, candidate-only training access, assignments, and progress updates.</p></article>
+        <article class="day"><p class="day-label">Day 35</p><h3>Summary and demo</h3><p>Add the cohort summary, tests, usability fixes, documentation, and demonstration.</p></article>
+      </div>
+    </section>
+
+    <section aria-labelledby="deliverables-title">
+      <div class="section-heading"><span class="section-number">09</span><h2 id="deliverables-title">Deliverables and extensions</h2></div>
+      <div class="two-col">
+        <div>
+          <h3>Required deliverables</h3>
+          <ul class="plain-list">
+            <li>Application source for the selected track</li>
+            <li>Database initialization and fictional seed data</li>
+            <li>Automated tests with run instructions</li>
+            <li>README with prerequisites, configuration, setup, run, and test steps</li>
+            <li>Short demo of candidate creation, credential handover, first login/password change, training assignment, progress, and summary</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Optional after the MVP</h3>
+          <ul class="plain-list">
+            <li>Automated invitation/email delivery; private manual credential handover is sufficient for the MVP</li>
+            <li>Cloud deployment or basic health monitoring/Grafana</li>
+            <li>CSV import/export for activities</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="evaluation" aria-labelledby="evaluation-title">
+      <div class="section-heading"><span class="section-number">10</span><h2 id="evaluation-title">Evaluation rubric</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Area</th><th scope="col">Weight</th><th scope="col">What is evaluated</th></tr></thead>
+          <tbody>
+            <tr><td>Shared requirements</td><td class="weight">35%</td><td>All tracks support the same core workflows and data rules.</td></tr>
+            <tr><td>Technical implementation</td><td class="weight">25%</td><td>Appropriate use of the selected course stack and clear structure.</td></tr>
+            <tr><td>Tests and reliability</td><td class="weight">20%</td><td>Core rules are tested and errors are handled clearly.</td></tr>
+            <tr><td>UX and accessibility</td><td class="weight">10%</td><td>The interface is readable, responsive, and keyboard-usable.</td></tr>
+            <tr><td>Documentation and demo</td><td class="weight">10%</td><td>Another developer can run the app and the team can explain it.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="assumptions-title">
+      <div class="section-heading"><span class="section-number">11</span><h2 id="assumptions-title">Planning assumptions</h2></div>
+      <div class="note">The plan lists Days 33-35 but does not state daily hours or team size. Each learner or team completes one track. Candidate onboarding and authentication are now required; cloud deployment and Grafana remain optional. Review the original three-day allocation or provide an approved authentication starter for the added scope. Extra days are not assumed approved.</div>
+    </section>
+  </main>
+
+  <footer>Learning Progress Tracker · PDI Capstone Project Brief</footer>
+</body>
+</html>

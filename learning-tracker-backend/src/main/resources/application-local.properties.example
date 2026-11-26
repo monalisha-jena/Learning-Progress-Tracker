@@ -1,0 +1,4 @@
+spring.datasource.username=your_mysql_username
+spring.datasource.password=your_mysql_password
+app.coordinator.email=coordinator@example.com
+app.coordinator.password=choose-a-strong-password-of-8-plus-characters

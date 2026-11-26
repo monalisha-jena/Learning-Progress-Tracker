@@ -1,0 +1,72 @@
+<a class="back-link" routerLink="/coordinator/learners">← Back to learners</a>
+
+@if (loading()) {
+  <div class="card panel"><div class="skeleton"></div><div class="skeleton"></div></div>
+} @else if (error()) {
+  <div class="alert error" role="alert">{{ error() }}</div>
+} @else if (learner(); as l) {
+  <div class="detail-grid">
+    <aside class="card profile">
+      <span class="avatar big">{{ initials(l.name) }}</span>
+      <h1>{{ l.name }}</h1>
+      <p class="muted">{{ l.email }}</p>
+      <span class="chip chip-cohort">{{ l.cohort }}</span>
+
+      <app-progress-ring [completed]="counts().completed" [inProgress]="counts().inProgress"
+                         [total]="counts().total" [size]="150" />
+
+      <ul class="stats">
+        <li><span>Completed</span><strong>{{ counts().completed }}</strong></li>
+        <li><span>In progress</span><strong>{{ counts().inProgress }}</strong></li>
+        <li><span>Not started</span><strong>{{ counts().notStarted }}</strong></li>
+      </ul>
+    </aside>
+
+    <section class="main-col">
+      <div class="card panel">
+        <h2>Assign an activity</h2>
+
+        @if (available().length === 0) {
+          <p class="muted">Every activity is already assigned to this learner.</p>
+        } @else {
+          <div class="assign-row">
+            <select [formControl]="activityControl" aria-label="Activity to assign">
+              <option [ngValue]="null">Choose an activity</option>
+              @for (a of available(); track a.id) {
+                <option [ngValue]="a.id">{{ a.title }} · {{ a.plannedHours }} h</option>
+              }
+            </select>
+            <button class="btn btn-primary" type="button"
+                    [disabled]="assigning() || activityControl.value === null" (click)="assign()">
+              @if (assigning()) { <span class="spinner"></span> Assigning... } @else { Assign }
+            </button>
+          </div>
+        }
+
+        @if (assignError()) {
+          <div class="alert error" role="alert">{{ assignError() }}</div>
+        }
+      </div>
+
+      <div class="card panel">
+        <h2>Assigned training</h2>
+
+        @for (a of assignments(); track a.id) {
+          <article class="item">
+            <div class="item-info">
+              <h3>{{ a.activityTitle }}</h3>
+              <p class="muted">{{ a.activityTopic }} · {{ a.plannedHours }} h planned</p>
+            </div>
+            <app-status-switch [status]="a.status" [disabled]="busyId() === a.id"
+                               (changed)="changeStatus(a, $event)" />
+          </article>
+        } @empty {
+          <div class="empty">
+            <h3>Nothing assigned yet</h3>
+            <p>Use the box above to assign the first activity.</p>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+}

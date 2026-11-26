@@ -1,0 +1,47 @@
+.auth-page { min-height: 100vh; display: grid; grid-template-columns: 1.05fr 1fr; }
+
+.brand-panel {
+  color: #cfd8d2; padding: 48px 56px; display: flex; flex-direction: column; justify-content: space-between;
+  background-color: var(--brand-deep);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+  border-right: 4px solid var(--brand);
+}
+
+.brand { display: flex; align-items: center; gap: 12px; color: #fff; }
+.brand-text { display: grid; line-height: 1.15; }
+.brand-text strong { font-size: 1.1rem; font-weight: 700; }
+.brand-text span { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand); }
+
+.pitch .eyebrow { color: var(--brand); }
+.pitch h1 { color: #fff; font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.08; font-weight: 700; letter-spacing: -0.02em; margin: 14px 0 14px; }
+.pitch p { max-width: 420px; color: #a9b7ae; margin: 0 0 32px; }
+
+.rows { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; max-width: 440px; }
+.rows li { display: grid; gap: 6px; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: #a9b7ae; }
+.bar { height: 8px; background: rgba(255, 255, 255, 0.12); border-radius: 1px; overflow: hidden; }
+.bar i { display: block; height: 100%; }
+.bar .g { background: var(--brand); }
+.bar .a { background: var(--accent); }
+
+.brand-foot { margin: 0; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: #7f8f85; }
+
+.form-panel { display: grid; place-items: center; padding: 32px 24px; }
+.form-col { width: 100%; max-width: 440px; }
+.back { display: inline-block; margin-bottom: 14px; color: var(--ink-soft); text-decoration: none; font-weight: 600; }
+.back:hover { color: var(--brand-dark); }
+
+.login-card { padding: 36px 32px; border-top: 3px solid var(--brand); }
+.login-card h2 { font-size: 1.8rem; font-weight: 700; margin-top: 6px; }
+.sub { color: var(--ink-soft); margin: 6px 0 0; }
+.submit { margin-top: 26px; }
+.hint { color: var(--muted); font-size: 0.85rem; margin: 22px 0 0; }
+
+@media (max-width: 900px) {
+  .auth-page { grid-template-columns: 1fr; }
+  .brand-panel { padding: 22px 24px; border-right: 0; border-bottom: 4px solid var(--brand); }
+  .pitch, .brand-foot { display: none; }
+  .login-card { padding: 28px 22px; }
+}

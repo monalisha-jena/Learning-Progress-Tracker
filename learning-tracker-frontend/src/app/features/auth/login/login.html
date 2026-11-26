@@ -1,0 +1,77 @@
+<main class="auth-page">
+  <section class="brand-panel">
+    <div class="brand">
+      <app-logo [size]="40" />
+      <span class="brand-text"><strong>Learning</strong><span>Progress Tracker</span></span>
+    </div>
+
+    <div class="pitch">
+      <span class="eyebrow">Secure workspace</span>
+      <h1>Training progress, on one board.</h1>
+      <p>Coordinators assign. Candidates update. Everyone sees the same live status.</p>
+
+      <ul class="rows" aria-hidden="true">
+        <li><span>Java Fundamentals</span><div class="bar"><i class="g" style="width: 100%"></i></div></li>
+        <li><span>Spring Boot REST APIs</span><div class="bar"><i class="a" style="width: 55%"></i></div></li>
+        <li><span>SQL and Database Design</span><div class="bar"><i class="g" style="width: 20%"></i></div></li>
+      </ul>
+    </div>
+
+    <p class="brand-foot">PDI Capstone Project</p>
+  </section>
+
+  <section class="form-panel">
+    <div class="form-col">
+      <a class="back" href="/">← Back to home</a>
+
+      <div class="card login-card">
+        <span class="eyebrow">Sign in</span>
+        <h2>Welcome back</h2>
+        <p class="sub">Use your email and password to continue.</p>
+
+        @if (infoMessage()) {
+          <div class="alert info" role="status">{{ infoMessage() }}</div>
+        }
+        @if (errorMessage()) {
+          <div class="alert error" role="alert">{{ errorMessage() }}</div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <label for="email">Email</label>
+          <input id="email" type="email" formControlName="email"
+                 autocomplete="username" placeholder="you@example.com">
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <p class="field-error">Enter a valid email address.</p>
+          }
+
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input id="password" [type]="showPassword() ? 'text' : 'password'"
+                   formControlName="password" autocomplete="current-password"
+                   placeholder="Your password">
+            <button type="button" class="toggle" (click)="showPassword.set(!showPassword())"
+                    [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
+              {{ showPassword() ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <p class="field-error">Enter your password.</p>
+          }
+
+          <button class="btn btn-primary btn-block submit" type="submit" [disabled]="loading()">
+            @if (loading()) {
+              <span class="spinner"></span> Signing in...
+            } @else {
+              Sign in
+            }
+          </button>
+        </form>
+
+        <p class="hint">
+          First time here? Use the temporary password from your coordinator.
+          You will be asked to set your own right after.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>

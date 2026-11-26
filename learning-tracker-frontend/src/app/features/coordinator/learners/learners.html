@@ -1,0 +1,159 @@
+<div class="page-head">
+  <div>
+    <h1>Learners</h1>
+    <p>Add candidates, issue their first password and follow their progress.</p>
+  </div>
+  <button class="btn btn-primary" type="button" (click)="openAdd()">+ Add candidate</button>
+</div>
+
+<section class="card">
+  <div class="toolbar">
+    <input class="search" type="search" placeholder="Search name, email or cohort"
+           aria-label="Search learners" [value]="search()" (input)="onSearch($event)">
+    <span class="muted">{{ filtered().length }} of {{ learners().length }} learners</span>
+  </div>
+
+  @if (loading()) {
+    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+  } @else if (loadError()) {
+    <div class="empty">
+      <h3>Could not load learners</h3>
+      <p>{{ loadError() }}</p>
+      <button class="btn btn-ghost" type="button" (click)="load()">Try again</button>
+    </div>
+  } @else if (filtered().length === 0) {
+    <div class="empty">
+      @if (learners().length === 0) {
+        <h3>No candidates yet</h3>
+        <p>Add your first candidate to hand over their temporary password.</p>
+        <button class="btn btn-primary" type="button" (click)="openAdd()">+ Add candidate</button>
+      } @else {
+        <h3>No matches</h3>
+        <p>Try a different search term.</p>
+      }
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr><th>Candidate</th><th>Email</th><th>Cohort</th><th></th></tr>
+        </thead>
+        <tbody>
+          @for (l of filtered(); track l.id) {
+            <tr>
+              <td>
+                <div class="cell-person">
+                  <span class="avatar">{{ initials(l.name) }}</span>{{ l.name }}
+                </div>
+              </td>
+              <td>{{ l.email }}</td>
+              <td><span class="chip chip-cohort">{{ l.cohort }}</span></td>
+              <td>
+                <div class="row-actions">
+                  <a class="btn btn-ghost btn-sm" [routerLink]="['/coordinator/learners', l.id]">View progress</a>
+                  <button class="btn btn-ghost btn-sm" type="button" (click)="askReset(l)">Reset password</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+<!-- ── Add candidate ─────────────────────────────── -->
+@if (addOpen()) {
+  <div class="backdrop">
+    <div class="card modal" role="dialog" aria-modal="true" aria-labelledby="add-title">
+      <h2 id="add-title">Add candidate</h2>
+      <p class="muted">A temporary password is created and shown once after saving.</p>
+
+      @if (formError()) {
+        <div class="alert error" role="alert">{{ formError() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="saveCandidate()" novalidate>
+        <label for="c-name">Full name</label>
+        <input id="c-name" formControlName="name" maxlength="100" placeholder="e.g. Meera Joshi">
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <p class="field-error">Enter a name (up to 100 characters).</p>
+        }
+
+        <label for="c-email">Email (used to sign in)</label>
+        <input id="c-email" type="email" formControlName="email" maxlength="150" placeholder="name@example.com">
+        @if (emailError()) {
+          <p class="field-error">{{ emailError() }}</p>
+        } @else if (form.controls.email.touched && form.controls.email.invalid) {
+          <p class="field-error">Enter a valid email address.</p>
+        }
+
+        <label for="c-cohort">Cohort</label>
+        <input id="c-cohort" formControlName="cohort" maxlength="100" placeholder="e.g. Cohort 1">
+        @if (form.controls.cohort.touched && form.controls.cohort.invalid) {
+          <p class="field-error">Enter a cohort.</p>
+        }
+
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" [disabled]="saving()" (click)="closeDialogs()">Cancel</button>
+          <button class="btn btn-primary" type="submit" [disabled]="saving()">
+            @if (saving()) { <span class="spinner"></span> Creating... } @else { Create candidate }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- ── Confirm reset ─────────────────────────────── -->
+@if (resetTarget(); as target) {
+  <div class="backdrop">
+    <div class="card modal" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+      <h2 id="reset-title">Reset password?</h2>
+      <p>
+        <strong>{{ target.name }}</strong> will be signed out everywhere and must use a new temporary
+        password, then choose their own at the next sign-in.
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" [disabled]="resetting()" (click)="closeDialogs()">Cancel</button>
+        <button class="btn btn-danger" type="button" [disabled]="resetting()" (click)="confirmReset()">
+          @if (resetting()) { <span class="spinner"></span> Resetting... } @else { Reset password }
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ── One-time credentials ──────────────────────── -->
+@if (credentials(); as c) {
+  <div class="backdrop">
+    <div class="card modal" role="dialog" aria-modal="true" aria-labelledby="cred-title">
+      <h2 id="cred-title">{{ c.reason === 'created' ? 'Candidate created' : 'Password reset' }}</h2>
+
+      <div class="alert warn">
+        This is shown only once. Hand it to {{ c.data.name }} privately. It expires on
+        {{ c.data.temporaryPasswordExpiresAt | date: 'd MMM y, h:mm a' }}.
+      </div>
+
+      <div class="secret">
+        <span class="secret-label">Username</span>
+        <code>{{ c.data.username }}</code>
+        <button class="btn btn-ghost btn-sm" type="button" (click)="copy(c.data.username, 'user')">
+          {{ copied() === 'user' ? 'Copied' : 'Copy' }}
+        </button>
+      </div>
+
+      <div class="secret">
+        <span class="secret-label">Temporary password</span>
+        <code>{{ c.data.temporaryPassword }}</code>
+        <button class="btn btn-ghost btn-sm" type="button" (click)="copy(c.data.temporaryPassword, 'pass')">
+          {{ copied() === 'pass' ? 'Copied' : 'Copy' }}
+        </button>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="button" (click)="closeCredentials()">I have noted them</button>
+      </div>
+    </div>
+  </div>
+}
